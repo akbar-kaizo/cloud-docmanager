@@ -48,11 +48,15 @@ app.use((err, req, res, next) => {
   return next();
 });
 
-app.listen(PORT, () => {
-  console.log(`Cloud Document Manager berjalan di http://localhost:${PORT}`);
-  if (!isSupabaseConfigured()) {
-    console.warn(
-      '[PERINGATAN] Kredensial Supabase di .env belum diisi. Endpoint /api/* membutuhkan SUPABASE_URL, SUPABASE_ANON_KEY, dan SUPABASE_SERVICE_ROLE_KEY.'
-    );
-  }
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Cloud Document Manager berjalan di http://localhost:${PORT}`);
+    if (!isSupabaseConfigured()) {
+      console.warn(
+        '[PERINGATAN] Kredensial Supabase di .env belum diisi. Endpoint /api/* membutuhkan SUPABASE_URL, SUPABASE_ANON_KEY, dan SUPABASE_SERVICE_ROLE_KEY.'
+      );
+    }
+  });
+}
+
+module.exports = app;
