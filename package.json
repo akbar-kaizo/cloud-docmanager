@@ -1,0 +1,27 @@
+{
+  "name": "cloud-document-manager",
+  "version": "1.0.0",
+  "description": "Cloud Document Manager web application using Express, Supabase Auth, Supabase Storage, PostgreSQL, and Data Virtualization",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "cloud-computing",
+    "supabase",
+    "express",
+    "document-manager",
+    "data-virtualization"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

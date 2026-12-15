@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cloud Document Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+    <!-- Top Navbar -->
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold shadow-sm">
+            CD
+          </div>
+          <div>
+            <h1 class="text-base font-semibold text-slate-900 sm:text-lg">Cloud Document Manager</h1>
+            <p class="text-xs text-slate-500">Supabase Auth • Private Storage • Data Virtualization</p>
+          </div>
+        </div>
+
+        <div id="user-nav" class="hidden items-center gap-3">
+          <div class="text-right hidden sm:block">
+            <p id="nav-user-email" class="text-sm font-medium text-slate-700"></p>
+            <p class="text-xs text-slate-500">Sesi Aktif</p>
+          </div>
+          <span
+            id="nav-role-badge"
+            class="rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide"
+          ></span>
+          <button
+            id="logout-btn"
+            type="button"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <!-- Config Warning Banner -->
+      <div
+        id="config-warning"
+        class="mb-6 hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+      >
+        <p class="font-semibold">Konfigurasi Supabase Belum Lengkap</p>
+        <p class="mt-1 text-amber-800">
+          Isi <code class="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">SUPABASE_URL</code>,
+          <code class="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">SUPABASE_ANON_KEY</code>, dan
+          <code class="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">SUPABASE_SERVICE_ROLE_KEY</code> pada file
+          <code class="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">.env</code> lalu restart server.
+        </p>
+      </div>
+
+      <!-- Toast / Alert -->
+      <div id="alert-box" class="mb-6 hidden rounded-xl border p-3.5 text-sm"></div>
+
+      <!-- Auth Section -->
+      <section id="auth-section" class="mx-auto mt-6 max-w-md">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="mb-5 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
+            <button
+              id="tab-login"
+              type="button"
+              class="rounded-md bg-white py-2 text-sm font-medium text-slate-900 shadow-sm transition"
+            >
+              Login
+            </button>
+            <button
+              id="tab-register"
+              type="button"
+              class="rounded-md py-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition"
+            >
+              Register
+            </button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="login-form" class="space-y-4">
+            <div>
+              <label for="login-email" class="block text-sm font-medium text-slate-700">Email</label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                placeholder="nama@email.com"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <div>
+              <label for="login-password" class="block text-sm font-medium text-slate-700">Password</label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                placeholder="••••••••"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+            >
+              Masuk ke Dashboard
+            </button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" class="hidden space-y-4">
+            <div>
+              <label for="register-name" class="block text-sm font-medium text-slate-700">Nama Lengkap</label>
+              <input
+                id="register-name"
+                type="text"
+                placeholder="Budi Santoso"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <div>
+              <label for="register-email" class="block text-sm font-medium text-slate-700">Email</label>
+              <input
+                id="register-email"
+                type="email"
+                required
+                placeholder="nama@email.com"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <div>
+              <label for="register-password" class="block text-sm font-medium text-slate-700">Password</label>
+              <input
+                id="register-password"
+                type="password"
+                required
+                minlength="6"
+                placeholder="Minimal 6 karakter"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+            >
+              Buat Akun Baru
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Dashboard Section -->
+      <section id="dashboard-section" class="hidden space-y-6">
+        <!-- Upload Card -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Upload Dokumen ke Cloud Storage</h2>
+              <p class="text-xs text-slate-500">
+                File disimpan di Supabase Private Bucket (<code class="font-mono">document</code>), metadata disimpan di PostgreSQL (<code class="font-mono">documents</code>).
+              </p>
+            </div>
+            <span class="text-xs text-slate-400">Maksimal 20 MB</span>
+          </div>
+
+          <form id="upload-form" class="grid gap-3 sm:grid-cols-12 sm:items-end">
+            <div class="sm:col-span-5">
+              <label for="doc-title" class="block text-xs font-medium text-slate-700">Judul Dokumen</label>
+              <input
+                id="doc-title"
+                type="text"
+                required
+                placeholder="Contoh: Laporan Cloud Computing"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <div class="sm:col-span-5">
+              <label for="doc-file" class="block text-xs font-medium text-slate-700">Pilih File (PDF / Gambar / Dokumen)</label>
+              <input
+                id="doc-file"
+                type="file"
+                required
+                class="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <button
+                id="upload-btn"
+                type="submit"
+                class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition"
+              >
+                Upload
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- View Switcher Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+            <button
+              id="view-docs-btn"
+              type="button"
+              class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition"
+            >
+              Daftar Dokumen
+            </button>
+            <button
+              id="view-virtual-btn"
+              type="button"
+              class="rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+            >
+              Data Virtualization View
+            </button>
+          </div>
+
+          <button
+            id="refresh-btn"
+            type="button"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+          >
+            Refresh Data
+          </button>
+        </div>
+
+        <!-- Standard Documents Table -->
+        <div id="documents-panel" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+            <div>
+              <h3 id="docs-panel-title" class="text-sm font-semibold text-slate-900">Dokumen Saya</h3>
+              <p class="text-xs text-slate-500">Akses file menggunakan Signed URL sementara (60 detik) dari Supabase Storage.</p>
+            </div>
+            <span id="docs-count" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">0 file</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th class="px-5 py-3">Judul</th>
+                  <th class="px-5 py-3">Pemilik</th>
+                  <th class="px-5 py-3">Tipe & Ukuran</th>
+                  <th class="px-5 py-3">Tanggal Upload</th>
+                  <th class="px-5 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="documents-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="documents-empty" class="hidden py-12 text-center text-sm text-slate-500">
+            Belum ada dokumen. Silakan upload dokumen pertama Anda di atas.
+          </div>
+        </div>
+
+        <!-- Data Virtualization Panel -->
+        <div id="virtualized-panel" class="hidden space-y-4">
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs text-indigo-900">
+            <p class="font-semibold text-sm">Konsep Data Virtualization (Federated View)</p>
+            <p class="mt-1 text-indigo-800">
+              Endpoint <code class="rounded bg-indigo-100 px-1 py-0.5 font-mono">/api/documents/virtualized</code> menggabungkan
+              metadata relasional dari tabel PostgreSQL (<code class="font-mono">documents</code>) dengan status dan ukuran objek real-time dari
+              Supabase Storage bucket (<code class="font-mono">document</code>) secara on-the-fly tanpa menduplikasi file fisik ke database.
+            </p>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p class="text-xs text-slate-500">Total Record (DB)</p>
+              <p id="v-total" class="mt-1 text-xl font-bold text-slate-900">0</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p class="text-xs text-slate-500">Synced di Storage</p>
+              <p id="v-synced" class="mt-1 text-xl font-bold text-emerald-600">0</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p class="text-xs text-slate-500">Missing di Storage</p>
+              <p id="v-missing" class="mt-1 text-xl font-bold text-rose-600">0</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p class="text-xs text-slate-500">Total Ukuran Real-Time</p>
+              <p id="v-bytes" class="mt-1 text-xl font-bold text-indigo-600">0 B</p>
+            </div>
+          </div>
+
+          <!-- Virtualized Table -->
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th class="px-5 py-3">Dokumen (DB)</th>
+                    <th class="px-5 py-3">Path Storage</th>
+                    <th class="px-5 py-3">Ukuran DB vs Storage</th>
+                    <th class="px-5 py-3">Status Real-Time</th>
+                    <th class="px-5 py-3">Update Storage</th>
+                  </tr>
+                </thead>
+                <tbody id="virtualized-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="virtualized-empty" class="hidden py-12 text-center text-sm text-slate-500">
+              Tidak ada data untuk divirtualisasikan.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
